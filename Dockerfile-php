@@ -1,0 +1,12 @@
+FROM php:8.3-fpm-alpine
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+ARG APP_NAME=atm
+WORKDIR /var/www/${APP_NAME}
+
+COPY composer.json composer.lock ./
+RUN composer install --no-interaction --no-progress --no-autoloader
+
+COPY . .
+RUN composer dump-autoload --optimize

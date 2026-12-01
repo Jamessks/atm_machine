@@ -1,0 +1,28 @@
+services:
+  web:
+    image: nginx:1.27-alpine
+    ports:
+      - "${NGINX_PORT:-8081}:80"
+    environment:
+      - APP_NAME=${APP_NAME:-atm}
+    volumes:
+      - ./public:/var/www/${APP_NAME:-atm}/public:ro
+      - ./nginx/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+    depends_on:
+      - php
+
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile-php
+      args:
+        APP_NAME: ${APP_NAME:-atm}
+
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile-php
+      args:
+        APP_NAME: ${APP_NAME:-atm}
+    command: vendor/bin/pest
+    profiles: ["tools"]
